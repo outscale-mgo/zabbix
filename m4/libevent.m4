@@ -69,6 +69,10 @@ AC_HELP_STRING([--with-libevent@<:@=DIR@:>@], [use libevent from given base inst
 		LIBEVENT_CFLAGS="-I/usr/local/include"
 		LIBEVENT_LDFLAGS="-L/usr/local/lib"
 		found_libevent="yes"
+	elif test -f /opt/homebrew/opt/libevent/include/event.h; then
+		LIBEVENT_CFLAGS="-I/opt/homebrew/opt/libevent/include"
+		LIBEVENT_LDFLAGS="-L/opt/homebrew/opt/libevent/lib"
+		found_libevent="yes"
 	else
 		found_libevent="no"
 		AC_MSG_RESULT(no)
