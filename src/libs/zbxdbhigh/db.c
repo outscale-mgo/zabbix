@@ -1783,8 +1783,14 @@ void	DBregister_host_prepare(zbx_vector_ptr_t *autoreg_hosts, const char *host, 
 	autoreg_host->port = port;
 	autoreg_host->connection_type = connection_type;
 	autoreg_host->host_metadata = zbx_strdup(NULL, host_metadata);
-	autoreg_host->tls_subject = zbx_strdup(NULL, tls_subject);
-	autoreg_host->tls_issuer = zbx_strdup(NULL, tls_issuer);
+	if (tls_subject)
+	  autoreg_host->tls_subject = zbx_strdup(NULL, tls_subject);
+	else
+	  autoreg_host->tls_subject = NULL;
+	if (tls_issuer)
+	  autoreg_host->tls_issuer = zbx_strdup(NULL, tls_issuer);
+	else
+	  autoreg_host->tls_issuer = NULL;
 	autoreg_host->flag = flag;
 	autoreg_host->now = now;
 

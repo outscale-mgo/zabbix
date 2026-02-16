@@ -206,8 +206,8 @@ static int	get_hostid_by_host(const zbx_socket_t *sock, const char *host, const 
 	unsigned short		old_port_v;
 	int			tls_offset = 0, ret = FAIL;
 	zbx_conn_flags_t	old_flag_v;
-	tls_subject="";
-	tls_issuer="";
+	tls_subject=NULL;
+	tls_issuer=NULL;
 
 	zabbix_log(LOG_LEVEL_DEBUG, "In %s() host:'%s' metadata:'%s'", __func__, host, host_metadata);
 
@@ -258,7 +258,7 @@ static int	get_hostid_by_host(const zbx_socket_t *sock, const char *host, const 
 #if defined(HAVE_GNUTLS) || defined(HAVE_OPENSSL)
 		if (ZBX_TCP_SEC_TLS_CERT == sock->connection_type)
 		{
-			zbx_tls_conn_attr_t	attr;
+			zbx_tls_conn_attr_t	attr = {0};
 
 			if (SUCCEED != zbx_tls_get_attr_cert(sock, &attr))
 			{
