@@ -1786,11 +1786,11 @@ void	DBregister_host_prepare(zbx_vector_ptr_t *autoreg_hosts, const char *host, 
 	if (tls_subject)
 	  autoreg_host->tls_subject = zbx_strdup(NULL, tls_subject);
 	else
-	  autoreg_host->tls_subject = NULL;
+	  autoreg_host->tls_subject = zbx_strdup(NULL, "");
 	if (tls_issuer)
 	  autoreg_host->tls_issuer = zbx_strdup(NULL, tls_issuer);
 	else
-	  autoreg_host->tls_issuer = NULL;
+	  autoreg_host->tls_issuer = zbx_strdup(NULL, "");
 	autoreg_host->flag = flag;
 	autoreg_host->now = now;
 
