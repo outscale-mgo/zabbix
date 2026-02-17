@@ -122,6 +122,8 @@ static zbx_history_table_t	areg = {
 		{"host_metadata",	ZBX_PROTO_TAG_HOST_METADATA,	ZBX_JSON_TYPE_STRING,	""},
 		{"flags",		ZBX_PROTO_TAG_FLAGS,		ZBX_JSON_TYPE_STRING,	"0"},
 		{"tls_accepted",	ZBX_PROTO_TAG_TLS_ACCEPTED,	ZBX_JSON_TYPE_INT,	"0"},
+		{"tls_issuer",		ZBX_PROTO_TAG_TLS_ISSUER,	ZBX_JSON_TYPE_STRING,	""},
+		{"tls_subject",		ZBX_PROTO_TAG_TLS_SUBJECT,	ZBX_JSON_TYPE_STRING,	""},
 		{NULL}
 		}
 };
@@ -4276,6 +4278,7 @@ static int	process_autoregistration_contents(struct zbx_json_parse *jp_data, zbx
 	const char		*p = NULL;
 	time_t			itemtime;
 	char			host[HOST_HOST_LEN_MAX], ip[INTERFACE_IP_LEN_MAX], dns[INTERFACE_DNS_LEN_MAX],
+				tls_issuer[MAX_STRING_LEN], tls_subject[MAX_STRING_LEN],
 				tmp[MAX_STRING_LEN], *host_metadata = NULL;
 	unsigned short		port;
 	size_t			host_metadata_alloc = 1;	/* for at least NUL-terminating string */
@@ -4381,8 +4384,40 @@ static int	process_autoregistration_contents(struct zbx_json_parse *jp_data, zbx
 					ZBX_PROTO_TAG_TLS_ACCEPTED "\"", __func__, tmp);
 			continue;
 		}
+#if defined(HAVE_GNUTLS) || defined(HAVE_OPENSSL)
+		if (ZBX_TCP_SEC_TLS_CERT == connection_type)
+		{
+			zbx_tls_conn_attr_t	attr;
 
-		DBregister_host_prepare(&autoreg_hosts, host, ip, dns, port, connection_type, host_metadata, NULL, NULL, flags,
+			if (FAIL == (ret = zbx_json_value_by_name(&jp_row, ZBX_PROTO_TAG_TLS_ISSUER, tls_issuer, sizeof(tls_issuer), NULL))) {
+				zabbix_log(LOG_LEVEL_WARNING, "%s(): \"%s\" is not a valid value for \""
+					   ZBX_PROTO_TAG_TLS_ISSUER "\"", __func__, tls_issuer);
+				continue;
+			}
+			if (FAIL == (ret = zbx_json_value_by_name(&jp_row, ZBX_PROTO_TAG_TLS_SUBJECT, tls_subject, sizeof(tls_subject), NULL))) {
+				zabbix_log(LOG_LEVEL_WARNING, "%s(): \"%s\" is not a valid value for \""
+					   ZBX_PROTO_TAG_TLS_SUBJECT "\"", __func__, tls_subject);
+				continue;
+			}
+			/* /\* simplified match, not compliant with RFC 4517, 4518 *\/ */
+			/* if ('\0' != *tls_issuer && 0 != strcmp(tls_issuer, attr.issuer)) */
+			/* { */
+			/* 	zabbix_log(LOG_LEVEL_WARNING, "proxy \"%s\" certificate issuer does not match", proxy->host); */
+			/* 	continue; */
+			/* } */
+
+			/* /\* simplified match, not compliant with RFC 4517, 4518 *\/ */
+			/* if ('\0' != *tls_subject && 0 != strcmp(tls_subject, attr.subject)) */
+			/* { */
+			/* 	zabbix_log(LOG_LEVEL_WARNING, "proxy \"%s\" certificate subject does not match", proxy->host); */
+			/* 	continue; */
+			/* } */
+
+		}
+
+#endif
+
+		DBregister_host_prepare(&autoreg_hosts, host, ip, dns, port, connection_type, host_metadata, tls_subject, tls_issuer, flags,
 				itemtime);
 	}
 

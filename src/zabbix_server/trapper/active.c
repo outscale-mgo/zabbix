@@ -89,7 +89,7 @@ static void	db_register_host(const char *host, const char *ip, unsigned short po
 				(int)time(NULL), tls_subject, tls_issuer);
 	}
 	else if (0 != (program_type & ZBX_PROGRAM_TYPE_PROXY))
-		DBproxy_register_host(host, p_ip, p_dns, port, connection_type, host_metadata, (unsigned short)flag);
+		DBproxy_register_host(host, p_ip, p_dns, port, connection_type, host_metadata, (unsigned short)flag, tls_subject, tls_issuer);
 
 	DBcommit();
 

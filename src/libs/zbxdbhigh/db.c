@@ -2058,20 +2058,23 @@ void	DBregister_host_clean(zbx_vector_ptr_t *autoreg_hosts)
  *                                                                            *
  ******************************************************************************/
 void	DBproxy_register_host(const char *host, const char *ip, const char *dns, unsigned short port,
-		unsigned int connection_type, const char *host_metadata, unsigned short flag)
+			      unsigned int connection_type, const char *host_metadata, unsigned short flag, const char *tls_subject, const char *tls_issuer)
 {
-	char	*host_esc, *ip_esc, *dns_esc, *host_metadata_esc;
+	char	*host_esc, *ip_esc, *dns_esc, *host_metadata_esc, *tls_subject_esc, *tls_issuer_esc;
 
 	host_esc = DBdyn_escape_field("proxy_autoreg_host", "host", host);
 	ip_esc = DBdyn_escape_field("proxy_autoreg_host", "listen_ip", ip);
 	dns_esc = DBdyn_escape_field("proxy_autoreg_host", "listen_dns", dns);
 	host_metadata_esc = DBdyn_escape_field("proxy_autoreg_host", "host_metadata", host_metadata);
+	tls_subject_esc = DBdyn_escape_field("proxy_autoreg_host", "tls_subject", dns);
+	tls_issuer_esc = DBdyn_escape_field("proxy_autoreg_host", "tls_issuer", dns);
+	
 
 	DBexecute("insert into proxy_autoreg_host"
-			" (clock,host,listen_ip,listen_dns,listen_port,tls_accepted,host_metadata,flags)"
+			" (clock,host,listen_ip,listen_dns,listen_port,tls_accepted,tls_issuer,tls_subject,host_metadata,flags)"
 			" values"
-			" (%d,'%s','%s','%s',%d,%u,'%s',%d)",
-			(int)time(NULL), host_esc, ip_esc, dns_esc, (int)port, connection_type, host_metadata_esc,
+			" (%d,'%s','%s','%s',%d,%u,'%s','%s','%s',%d)",
+		  (int)time(NULL), host_esc, ip_esc, dns_esc, (int)port, connection_type, tls_issuer_esc, tls_subject_esc, host_metadata_esc,
 			(int)flag);
 
 	zbx_free(host_metadata_esc);
