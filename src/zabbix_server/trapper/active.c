@@ -146,9 +146,18 @@ static int	zbx_autoreg_check_permissions(const char *host, const char *ip, unsig
 		}
 		*/
 		/* simplified match, not compliant with RFC 4517, 4518 */
+		if (NULL == attr.subject) {
+			zabbix_log(LOG_LEVEL_WARNING, "attr.subject is NULL");
+			goto out;
+		}
 		if ( FAIL == zbx_regexp_sub(attr.subject, "^CN=([^\\.]+)","\\1",&subject_host)){
 			zabbix_log(LOG_LEVEL_WARNING, "certificate subject does not match CN=hostname"
 					" host \"%s\", subject: \"%s\"", host, attr.subject);
+			goto out;
+		}
+		if (NULL == host || NULL == subject_host) {
+			zabbix_log(LOG_LEVEL_WARNING, "host or subject host is NULL"
+				   " host %p, subject: %p, host", subject_host);
 			goto out;
 		}
 		if (0 != strcmp(host, subject_host))
